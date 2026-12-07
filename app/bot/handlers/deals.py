@@ -23,6 +23,7 @@ from app.db.repositories import (
     get_guarantor_requisite,
     get_requisite,
     join_deal,
+    mark_gift_received,
     set_deal_status,
 )
 from app.services.notifications import (
@@ -336,7 +337,15 @@ async def gift_to_guarantor(
         await ui.answer(callback, t("deal.not_participant"), show_alert=True)
         return
 
-    if deal.status is not DealStatus.WAITING_GIFT:
+    if deal.gift_received_at is not None:
+        await ui.answer(callback, t("deal.gift_already_received"), show_alert=True)
+        return
+
+    if deal.status is DealStatus.WAITING_COUNTERPARTY:
+        await ui.answer(callback, t("deal.gift_wait_counterparty"), show_alert=True)
+        return
+
+    if deal.status.is_final:
         await ui.answer(callback, t("common.error"), show_alert=True)
         return
 
@@ -395,11 +404,26 @@ async def gift_sent(
         await ui.answer(callback, t("deal.not_participant"), show_alert=True)
         return
 
-    if deal.status is not DealStatus.WAITING_GIFT:
+    if deal.gift_received_at is not None:
+        await ui.answer(callback, t("deal.gift_already_received"), show_alert=True)
+        return
+
+    if deal.status is DealStatus.WAITING_COUNTERPARTY:
+        await ui.answer(callback, t("deal.gift_wait_counterparty"), show_alert=True)
+        return
+
+    if deal.status.is_final:
         await ui.answer(callback, t("common.error"), show_alert=True)
         return
 
-    if deal.status in (DealStatus.WAITING_COUNTERPARTY, DealStatus.WAITING_GIFT):
+    logger.info(
+        "Gift marked sent: deal=%s seller=%s status=%s",
+        deal.code,
+        user.tg_id,
+        deal.status.value,
+    )
+
+    if deal.status is DealStatus.WAITING_GIFT:
         await set_deal_status(
             session,
             deal,
@@ -410,6 +434,17 @@ async def gift_sent(
         await session.flush()
         deal = await get_deal_by_code(session, code)
         await notify_status(bot, deal, DealStatus.GIFT_HELD)
+    else:
+        # Покупатель уже оплатил (или оплата проверяется) — просто фиксируем
+        # подарок, не откатывая статус сделки назад.
+        await mark_gift_received(session, deal, actor_id=user.id)
+        if deal.buyer is not None:
+            buyer_t = Translator(deal.buyer.language)
+            await notify_user(
+                bot,
+                deal.buyer,
+                buyer_t("deal.notify_gift_marked", code=deal.code),
+            )
 
     admin_t = Translator(get_settings().default_language)
     await notify_admins(

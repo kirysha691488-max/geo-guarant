@@ -216,6 +216,15 @@ class Deal(TimestampMixin, Base):
             return DealRole.SELLER
         return None
 
+    @property
+    def can_send_gift(self) -> bool:
+        """Продавец может передать подарок, пока гарант его не получил."""
+        return (
+            self.gift_received_at is None
+            and not self.status.is_final
+            and self.status is not DealStatus.WAITING_COUNTERPARTY
+        )
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Deal {self.code} {self.status.value}>"
 

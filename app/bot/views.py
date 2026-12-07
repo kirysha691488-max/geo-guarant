@@ -134,11 +134,7 @@ def deal_card_kb(
     rows: list[list[InlineKeyboardButton]] = []
 
     participant_role = deal.participant_role(viewer_id)
-    if (
-        participant_role is DealRole.SELLER
-        and deal.gift_received_at is None
-        and not deal.status.is_final
-    ):
+    if participant_role is DealRole.SELLER and deal.can_send_gift:
         rows.append(
             [
                 InlineKeyboardButton(

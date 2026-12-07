@@ -158,6 +158,16 @@ RU: dict[str, str] = {
     "deal.gift_sent_ok": (
         "✅ Отметили отправку. Гарант проверит поступление подарка."
     ),
+    "deal.gift_wait_counterparty": (
+        "⏳ Вторая сторона ещё не присоединилась к сделке. "
+        "Передать подарок можно после этого."
+    ),
+    "deal.gift_already_received": (
+        "✅ Подарок уже отмечен как полученный гарантом."
+    ),
+    "deal.notify_gift_marked": (
+        "🎁 Продавец передал подарок гаранту. Сделка #{code}"
+    ),
     "deal.card_buyer": "🛒 Покупатель: {buyer}",
     "deal.card_seller": "📦 Продавец: {seller}",
     "deal.card_no_participant": "—",
@@ -410,6 +420,16 @@ EN: dict[str, str] = {
     ),
     "deal.gift_sent_ok": (
         "✅ Marked as sent. The guarantor will verify the gift."
+    ),
+    "deal.gift_wait_counterparty": (
+        "⏳ The other party has not joined the deal yet. "
+        "You can send the gift after that."
+    ),
+    "deal.gift_already_received": (
+        "✅ The gift is already marked as received by the guarantor."
+    ),
+    "deal.notify_gift_marked": (
+        "🎁 The seller handed the gift to the guarantor. Deal #{code}"
     ),
     "deal.card_buyer": "🛒 Buyer: {buyer}",
     "deal.card_seller": "📦 Seller: {seller}",

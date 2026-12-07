@@ -326,6 +326,25 @@ async def set_deal_status(
     )
 
 
+async def mark_gift_received(
+    session: AsyncSession,
+    deal: Deal,
+    *,
+    actor_id: int | None = None,
+) -> None:
+    """Отмечает подарок полученным, не меняя текущий статус сделки."""
+    if deal.gift_received_at is None:
+        deal.gift_received_at = datetime.now(timezone.utc)
+    await session.flush()
+    await log_event(
+        session,
+        deal.id,
+        actor_id,
+        "gift_marked_sent",
+        {"status": deal.status.value},
+    )
+
+
 async def record_gift_deposit(
     session: AsyncSession,
     *,
