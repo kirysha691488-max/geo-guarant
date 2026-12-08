@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     bot_token: SecretStr
     bot_username: str = ""
     admin_ids: str = ""
+    # Внешний адрес для webhook (на Render подхватывается RENDER_EXTERNAL_URL)
+    webhook_url: str = ""
     # Прокси для Telegram API (socks5://user:pass@host:port или http://host:port)
     proxy_url: str = ""
 
